@@ -1,28 +1,42 @@
-# Disable Test Visibility for JetIQ
+# Disable Test Visibility JetIQ
 
-## Overview
+This Manifest V3 extension runs on `test.vntu.edu.ua` and matching embedded
+frames. It starts before page scripts, reports the document as visible and
+focused, and filters visibility changes and window focus transitions. Moving
+between form controls still triggers their usual focus and blur handlers.
 
-This browser extension prevents JetIQ from tracking visibility changes during online tests. By disabling the Page Visibility API, users can avoid being logged out or interrupted when switching tabs or minimizing the browser window.
+Text selection, the native context menu, and copying are enabled on the same
+host. The extension does not read clipboard data or send network requests.
 
-## Features
+## Install or update in Chromium
 
-- Blocks visibility change events, keeping the page active.
-- Prevents unwanted logouts during online testing sessions.
-- Simple and lightweight implementation.
+1. If you downloaded a ZIP, extract it to a permanent folder.
+2. Open `chrome://extensions/` and enable **Developer mode**.
+3. Choose **Load unpacked** and select the directory containing `manifest.json`.
+   If the same directory is already loaded, click **Reload** on the extension
+   card instead. Verify version **1.1.0**.
+4. Open a new test page after reloading the extension. Existing tabs need
+   a refresh. Avoid refreshing an active attempt, which could discard answers.
 
-## Installation
+The extension only affects browser-side signals. It does not prevent a real
+navigation, a timeout, browser suspension, or a server-side session ending.
+It cannot guarantee that a site will never notice a switch. Use it where
+permitted.
 
-### For Users
+## Local regression test
 
-1. Download the extension as a ZIP file.
-2. Extract the ZIP file.
-3. Open Chrome and go to `chrome://extensions/`.
-4. Enable **Developer mode** in the top right corner.
-5. Click on **Load unpacked** and select the extracted folder.
+With Node.js 22 and Chromium installed, run these commands from the project
+directory on macOS. Adjust the executable path for other systems.
 
-### For Developers
+```sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" --ignore-scripts playwright-core@1.66.0
+NODE_PATH="$deps/node_modules" \
+  CHROMIUM_PATH="/Applications/Chromium.app/Contents/MacOS/Chromium" \
+  node --test tests/extension.cjs
+```
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/Borfak/JetIQ-Visability-Test
-   cd JetIQ-Visability-Test
+The test loads the unpacked extension into a temporary Chromium profile and
+serves pages from memory. It switches tabs, checks form focus and clipboard
+event handling, dispatches synthetic visibility events, and checks that only
+the intended host is affected. It does not sign in or open a live test.

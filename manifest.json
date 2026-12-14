@@ -1,18 +1,21 @@
 {
-    "manifest_version": 3,
-    "name": "Disable Test Visibility JetIQ",
-    "version": "1.0.1",
-    "author": "Borfak",
-    "description": "Prevents JetIQ from tracking test visibility changes.",
-    "permissions": [],
-    "host_permissions": ["*://*/*"],
-    "content_scripts": [
-        {
-            "matches": ["<all_urls>"],
-            "js": ["disable.js"]
-        }
-    ],
-    "icons": {
-        "48": "icon.png"
+  "manifest_version": 3,
+  "name": "Disable Test Visibility JetIQ",
+  "version": "1.1.0",
+  "author": "Borfak",
+  "description": "Limits page visibility and window focus signals on JetIQ and TestIQ.",
+  "content_scripts": [
+    {
+      "matches": ["*://test.vntu.edu.ua/*"],
+      "js": ["disable.js"],
+      "css": ["selection.css"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true,
+      "match_about_blank": true
     }
+  ],
+  "icons": {
+    "48": "icon.png"
+  }
 }
